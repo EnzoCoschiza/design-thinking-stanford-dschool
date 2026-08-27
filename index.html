@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Diseñar no es adivinar · Sprint Criollo</title>
+  <style>
+    :root {
+      --empathize: #50c8e9;
+      --define: #1faf4b;
+      --ideate: #fcb61c;
+      --prototype: #ee3340;
+      --test: #891b40;
+      --cardinal: #8c1515;
+      --ink: #171516;
+      --muted: #665e60;
+      --paper: #fffdf8;
+      --white: #ffffff;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --shadow: 0 24px 70px rgba(69, 24, 30, .13);
+      --font: "Century Gothic", "Avenir Next", "Trebuchet MS", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #eee9e2;
+      color: var(--ink);
+      font-family: var(--font);
+    }
+
+    body {
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    button, a { font: inherit; }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      background: var(--paper);
+      isolation: isolate;
+    }
+
+    .slide {
+      --accent: var(--cardinal);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: clamp(34px, 5.2vw, 82px) clamp(34px, 6.2vw, 104px) clamp(28px, 4vw, 60px);
+      overflow: hidden;
+      background: var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(3.5%);
+      transition: opacity .45s var(--ease), transform .65s var(--ease), visibility 0s .65s;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      opacity: .82;
+      background:
+        radial-gradient(circle at 3% 90%, color-mix(in srgb, var(--accent) 30%, transparent) 0 1.1%, transparent 1.2%),
+        radial-gradient(circle at 7% 87%, color-mix(in srgb, var(--accent) 22%, transparent) 0 .45%, transparent .55%),
+        radial-gradient(circle at 10% 94%, color-mix(in srgb, var(--accent) 28%, transparent) 0 .7%, transparent .8%),
+        radial-gradient(circle at 92% 9%, color-mix(in srgb, var(--accent) 23%, transparent) 0 .8%, transparent .9%),
+        radial-gradient(circle at 96% 14%, color-mix(in srgb, var(--accent) 31%, transparent) 0 .35%, transparent .45%),
+        radial-gradient(circle at 88% 5%, color-mix(in srgb, var(--accent) 18%, transparent) 0 .42%, transparent .52%);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+      transition-delay: 0s;
+    }
+
+    .slide.was-active { transform: translateX(-3.5%); }
+
+    .slide-content {
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+      display: grid;
+      align-content: center;
+    }
+
+    h1, h2, h3, p, blockquote { margin: 0; }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+      letter-spacing: -.035em;
+    }
+
+    h1 {
+      max-width: 11ch;
+      font-size: clamp(4rem, 9.2vw, 8.7rem);
+      line-height: .91;
+      font-weight: 800;
+    }
+
+    h2 {
+      max-width: 16ch;
+      font-size: clamp(2.8rem, 6vw, 6rem);
+      line-height: .98;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: clamp(1.1rem, 2vw, 1.8rem);
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: clamp(1rem, 1.65vw, 1.55rem);
+      line-height: 1.45;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+      color: var(--muted);
+      font-size: clamp(.68rem, .82vw, .82rem);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .slide-footer strong { color: var(--ink); }
+
+    .source-ref {
+      display: inline-grid;
+      place-items: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      margin-left: .35rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      color: inherit;
+      text-decoration: none;
+      font-size: .68rem;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .paint-sweep {
+      position: absolute;
+      z-index: -2;
+      width: 38vw;
+      aspect-ratio: 1.15;
+      border-radius: 47% 53% 62% 38% / 35% 41% 59% 65%;
+      background: color-mix(in srgb, var(--accent) 23%, transparent);
+      filter: blur(1px);
+      opacity: .74;
+      transform: rotate(-17deg);
+    }
+
+    .paint-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 17% -8% -10% 13%;
+      border-radius: 60% 40% 34% 66% / 52% 62% 38% 48%;
+      border: clamp(6px, 1vw, 14px) solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-left-color: transparent;
+      transform: rotate(29deg);
+    }
+
+    .hex {
+      --hex-color: var(--accent);
+      display: grid;
+      place-items: center;
+      width: clamp(118px, 13vw, 210px);
+      aspect-ratio: 1.14;
+      padding: 12%;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: var(--hex-color);
+      color: var(--hex-text, #fff);
+      font-size: clamp(.76rem, 1.4vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .cover {
+      --accent: var(--ideate);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(80, 200, 233, .12), transparent 22%),
+        radial-gradient(circle at 88% 86%, rgba(137, 27, 64, .12), transparent 24%),
+        var(--paper);
+    }
+
+    .cover .slide-content {
+      grid-template-columns: minmax(0, 1fr) minmax(430px, .95fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 96px);
+    }
+
+    .cover-copy { position: relative; z-index: 2; }
+
+    .cover h1 span {
+      display: block;
+      color: var(--cardinal);
+    }
+
+    .cover-subtitle {
+      max-width: 44ch;
+      margin-top: clamp(24px, 3vw, 40px);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-top: clamp(24px, 4vw, 54px);
+      font-size: clamp(.78rem, 1.1vw, 1rem);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .cover-meta span:last-child { color: var(--cardinal); }
+
+    .hero-hexes {
+      position: relative;
+      min-height: min(70vh, 650px);
+      filter: drop-shadow(0 26px 32px rgba(69, 24, 30, .12));
+    }
+
+    .hero-hexes .hex {
+      position: absolute;
+      padding: 10px;
+      opacity: 0;
+      transform: scale(.66) rotate(-7deg);
+    }
+
+    .cover.active .hero-hexes .hex {
+      animation: hex-arrive .75s var(--ease) forwards;
+      animation-delay: var(--delay);
+    }
+
+    .hero-hexes .h1 { left: 1%; top: 5%; --hex-color: var(--empathize); --hex-text: #15343d; }
+    .hero-hexes .h2 { left: 19%; top: 31%; --hex-color: var(--define); --hex-text: #092b16; }
+    .hero-hexes .h3 { left: 43%; top: 3%; --hex-color: var(--ideate); --hex-text: #493000; }
+    .hero-hexes .h4 { left: 47%; top: 44%; --hex-color: var(--prototype); }
+    .hero-hexes .h5 { left: 67%; top: 66%; --hex-color: var(--test); }
+
+    @keyframes hex-arrive {
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .definition { --accent: var(--empathize); }
+
+    .definition .slide-content {
+      grid-template-columns: 1.08fr .92fr;
+      gap: clamp(40px, 7vw, 120px);
+      align-items: center;
+    }
+
+    .definition .statement {
+      margin-top: clamp(22px, 3vw, 42px);
+      max-width: 27ch;
+      color: var(--muted);
+      font-size: clamp(1.35rem, 2.25vw, 2.2rem);
+      font-weight: 600;
+    }
+
+    .three-ideas {
+      display: grid;
+      gap: clamp(14px, 2.5vw, 30px);
+      align-content: center;
+    }
+
+    .idea-line {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: clamp(18px, 2.4vw, 36px);
+      align-items: center;
+      padding: 8px 0 18px;
+      border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, #d9d1ca);
+    }
+
+    .idea-line strong {
+      color: var(--accent);
+      font-size: clamp(2.4rem, 5vw, 5.2rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: .9;
+    }
+
+    .idea-line span {
+      font-size: clamp(1rem, 1.55vw, 1.45rem);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .not-postits {
+      position: absolute;
+      right: 3vw;
+      bottom: 7vh;
+      color: color-mix(in srgb, var(--accent) 58%, var(--ink));
+      font-size: clamp(.7rem, .9vw, .92rem);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+    }
+
+    .direction { --accent: var(--cardinal); }
+
+    .direction .slide-content {
+      grid-template-rows: auto 1fr;
+      gap: clamp(28px, 5vh, 68px);
+    }
+
+    .direction h2 { max-width: none; }
+
+    .risk-map {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 42vh;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .risk-half {
+      position: relative;
+      display: grid;
+      align-content: center;
+      padding: clamp(25px, 4vw, 65px);
+      overflow: hidden;
+    }
+
+    .risk-half:first-child {
+      color: #052b34;
+      background: var(--empathize);
+      clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+    }
+
+    .risk-half:last-child {
+      margin-left: -8%;
+      padding-left: 18%;
+      color: #fff;
+      background: var(--cardinal);
+      clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .risk-half strong {
+      font-size: clamp(2rem, 4vw, 4.4rem);
+      line-height: .96;
+      letter-spacing: -.035em;
+    }
+
+    .risk-half p {
+      max-width: 28ch;
+      margin-top: 16px;
+      font-weight: 650;
+    }
+
+    .equals {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: clamp(76px, 8vw, 116px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: 800;
+      transform: translate(-50%, -50%);
+    }
+
+    .modes { --accent: var(--ideate); }
+
+    .modes .slide-content {
+      grid-template-rows: auto 1fr;
+      gap: clamp(40px, 8vh, 90px);
+    }
+
+    .process-map {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38vh;
+    }
+
+    .process-line {
+      position: absolute;
+      inset: 0 2%;
+      width: 96%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .process-line path {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 8 10;
+    }
+
+    .process-line .loop-path {
+      stroke: var(--cardinal);
+      stroke-width: 4;
+      stroke-dasharray: 780;
+      stroke-dashoffset: 780;
+      opacity: .8;
+    }
+
+    .modes.active .loop-path {
+      animation: draw-loop 1.7s .8s var(--ease) forwards;
+    }
+
+    @keyframes draw-loop { to { stroke-dashoffset: 0; } }
+
+    .process-hexes {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      width: 94%;
+      margin-inline: auto;
+      justify-content: space-between;
+    }
+
+    .process-hexes .hex {
+      width: clamp(108px, 11.8vw, 174px);
+      flex: 0 0 clamp(108px, 11.8vw, 174px);
+      padding: 10px;
+      margin-left: 0;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.72);
+    }
+
+    .process-hexes .hex:first-child { margin-left: 0; }
+    .process-hexes .hex:nth-child(even) { transform: translateY(40%); }
+    .process-hexes .hex:nth-child(1) { --hex-color: var(--empathize); --hex-text: #15343d; }
+    .process-hexes .hex:nth-child(2) { --hex-color: var(--define); --hex-text: #092b16; }
+    .process-hexes .hex:nth-child(3) { --hex-color: var(--ideate); --hex-text: #493000; }
+    .process-hexes .hex:nth-child(4) { --hex-color: var(--prototype); }
+    .process-hexes .hex:nth-child(5) { --hex-color: var(--test); }
+
+    .modes-note {
+      position: absolute;
+      right: 4%;
+      bottom: 0;
+      max-width: 27ch;
+      padding: 12px 18px;
+      background: var(--paper);
+      box-shadow: 0 12px 34px rgba(69, 24, 30, .12);
+      font-size: clamp(.76rem, 1vw, 1rem);
+      font-weight: 700;
+      transform: rotate(-2deg);
+    }
+
+    .stage-slide { --accent: var(--stage); }
+
+    .stage-slide .slide-content {
+      grid-template-columns: minmax(0, 1.14fr) minmax(340px, .86fr);
+      gap: clamp(42px, 7vw, 110px);
+      align-items: center;
+    }
+
+    .stage-slide::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -9vw;
+      top: -17vh;
+      width: min(55vw, 850px);
+      aspect-ratio: 1.12;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: color-mix(in srgb, var(--stage) 18%, var(--paper));
+      transform: rotate(8deg);
+    }
+
+    .stage-left { position: relative; }
+
+    .stage-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: clamp(24px, 4vh, 42px);
+      color: color-mix(in srgb, var(--stage) 75%, var(--ink));
+      font-size: clamp(.82rem, 1.15vw, 1.1rem);
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .stage-name::before {
+      content: "";
+      width: 23px;
+      aspect-ratio: 1.14;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: var(--stage);
+    }
+
+    .stage-slide blockquote {
+      max-width: 17ch;
+      font-size: clamp(2.45rem, 5.1vw, 5.2rem);
+      line-height: 1.02;
+      font-weight: 800;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    .quote-author {
+      margin-top: clamp(20px, 3vh, 34px);
+      color: var(--muted);
+      font-size: clamp(.82rem, 1.1vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .stage-right {
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: clamp(20px, 3vh, 34px);
+      min-height: 55vh;
+    }
+
+    .case-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(100%, 480px);
+      aspect-ratio: 1.6;
+      color: var(--ink);
+    }
+
+    .case-visual::before {
+      content: "";
+      position: absolute;
+      inset: 7% 4% 3% 6%;
+      border-radius: 51% 49% 56% 44% / 45% 54% 46% 55%;
+      background: color-mix(in srgb, var(--stage) 73%, white);
+      transform: rotate(-3deg);
+    }
+
+    .case-visual svg {
+      position: relative;
+      z-index: 2;
+      width: 70%;
+      max-height: 75%;
+      overflow: visible;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .case-visual .fill-stage { fill: var(--stage); stroke: var(--ink); }
+    .case-visual .fill-paper { fill: var(--paper); stroke: var(--ink); }
+
+    .case-copy {
+      max-width: 36ch;
+      font-size: clamp(1.05rem, 1.65vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .method-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      max-width: 50ch;
+      color: color-mix(in srgb, var(--stage) 66%, var(--ink));
+      font-size: clamp(.74rem, .95vw, .94rem);
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .method-line span:not(:last-child)::after {
+      content: "→";
+      margin-left: 12px;
+      color: var(--ink);
+    }
+
+    .counterpoint {
+      max-width: 49ch;
+      padding: 14px 18px;
+      background: var(--ink);
+      color: #fff;
+      font-size: clamp(.76rem, 1vw, .98rem);
+      font-weight: 750;
+      line-height: 1.35;
+      transform: rotate(-1.5deg);
+      box-shadow: 0 12px 28px rgba(23, 21, 22, .16);
+    }
+
+    .empathize { --stage: var(--empathize); }
+    .define { --stage: var(--define); }
+    .ideate { --stage: var(--ideate); }
+    .prototype { --stage: var(--prototype); }
+    .test { --stage: var(--test); }
+
+    .ability-slide { --accent: var(--test); }
+
+    .ability-slide .slide-content {
+      grid-template-columns: .92fr 1.08fr;
+      gap: clamp(42px, 7vw, 110px);
+      align-items: center;
+    }
+
+    .ability-slide h2 { max-width: 12ch; }
+
+    .ability-slide .lead {
+      max-width: 31ch;
+      margin-top: 28px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .ability-field {
+      position: relative;
+      min-height: min(66vh, 610px);
+    }
+
+    .ability {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: clamp(150px, 17vw, 260px);
+      aspect-ratio: 1.14;
+      padding: 16%;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      color: var(--ability-text, #fff);
+      background: var(--ability-color);
+      font-size: clamp(.8rem, 1.2vw, 1.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translate(var(--tx), var(--ty)) scale(.75) rotate(var(--rot));
+    }
+
+    .ability-slide.active .ability {
+      animation: scatter-in .8s var(--delay) var(--ease) forwards;
+    }
+
+    .ability.a1 { left: 2%; top: 4%; --ability-color: var(--empathize); --ability-text: #15343d; --tx: 70px; --ty: 40px; --rot: -8deg; }
+    .ability.a2 { left: 40%; top: 14%; --ability-color: var(--define); --ability-text: #092b16; --tx: -30px; --ty: 60px; --rot: 7deg; }
+    .ability.a3 { left: 12%; top: 48%; --ability-color: var(--ideate); --ability-text: #493000; --tx: 60px; --ty: -30px; --rot: 5deg; }
+    .ability.a4 { left: 52%; top: 56%; --ability-color: var(--prototype); --tx: -50px; --ty: -55px; --rot: -5deg; }
+
+    @keyframes scatter-in {
+      to { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
+    }
+
+    .recipe-stamp {
+      position: absolute;
+      right: 2%;
+      top: 2%;
+      z-index: 5;
+      padding: 9px 14px;
+      border: 3px solid var(--cardinal);
+      color: var(--cardinal);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transform: rotate(8deg);
+    }
+
+    .closing {
+      --accent: var(--cardinal);
+      color: #fff;
+      background: var(--test);
+    }
+
+    .closing::before {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 6% 10%, rgba(255,255,255,.22) 0 .6%, transparent .7%),
+        radial-gradient(circle at 10% 14%, rgba(255,255,255,.18) 0 .25%, transparent .35%),
+        radial-gradient(circle at 92% 83%, rgba(252,182,28,.7) 0 .75%, transparent .85%),
+        radial-gradient(circle at 88% 88%, rgba(80,200,233,.62) 0 .42%, transparent .52%);
+    }
+
+    .closing .slide-content {
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: clamp(40px, 8vw, 130px);
+    }
+
+    .closing h2 {
+      max-width: 10ch;
+      font-size: clamp(4rem, 8.5vw, 8rem);
+    }
+
+    .closing-lines {
+      display: grid;
+      gap: 16px;
+      font-size: clamp(1.2rem, 2.1vw, 2rem);
+      font-weight: 700;
+    }
+
+    .closing-lines span {
+      display: block;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(255,255,255,.28);
+    }
+
+    .closing-question {
+      margin-top: clamp(34px, 5vh, 62px);
+      color: var(--ideate);
+      font-size: clamp(1.4rem, 2.5vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .closing .slide-footer { color: rgba(255,255,255,.74); }
+    .closing .slide-footer strong { color: #fff; }
+
+    .sources { --accent: var(--cardinal); }
+
+    .sources .slide-content {
+      grid-template-rows: auto 1fr;
+      gap: clamp(28px, 5vh, 58px);
+      align-content: start;
+    }
+
+    .sources h2 { font-size: clamp(2.7rem, 5vw, 5rem); }
+
+    .source-list {
+      columns: 2;
+      column-gap: clamp(42px, 7vw, 110px);
+      max-width: 1160px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .source-list li {
+      break-inside: avoid;
+      margin: 0 0 clamp(16px, 2.2vh, 25px);
+      padding-bottom: 13px;
+      border-bottom: 1px solid #d8cfca;
+    }
+
+    .source-list a {
+      color: var(--ink);
+      font-size: clamp(.84rem, 1.12vw, 1.08rem);
+      font-weight: 750;
+      line-height: 1.35;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .source-list small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: clamp(.68rem, .82vw, .8rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .stage-progress {
+      position: fixed;
+      z-index: 40;
+      top: clamp(18px, 2.5vh, 30px);
+      right: clamp(18px, 2.2vw, 34px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-hex {
+      width: clamp(17px, 1.6vw, 24px);
+      aspect-ratio: 1.14;
+      padding: 0;
+      border: 0;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: #d6cfca;
+      cursor: pointer;
+      opacity: .55;
+      transition: transform .28s var(--ease), opacity .28s var(--ease), background-color .28s var(--ease);
+    }
+
+    .progress-hex[data-stage="empathize"] { --dot: var(--empathize); }
+    .progress-hex[data-stage="define"] { --dot: var(--define); }
+    .progress-hex[data-stage="ideate"] { --dot: var(--ideate); }
+    .progress-hex[data-stage="prototype"] { --dot: var(--prototype); }
+    .progress-hex[data-stage="test"] { --dot: var(--test); }
+    .progress-hex.is-past,
+    .progress-hex[aria-current="step"] { background: var(--dot, var(--cardinal)); opacity: 1; }
+    .progress-hex[aria-current="step"] { transform: scale(1.4); }
+
+    .controls {
+      position: fixed;
+      z-index: 50;
+      right: clamp(18px, 2.2vw, 34px);
+      bottom: clamp(66px, 8.5vh, 82px);
+      display: flex;
+      gap: 8px;
+      opacity: .28;
+      transition: opacity .25s ease;
+    }
+
+    .controls:hover,
+    .controls:focus-within { opacity: 1; }
+
+    .control-button {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(23,21,22,.86);
+      cursor: pointer;
+      box-shadow: 0 9px 24px rgba(23,21,22,.18);
+    }
+
+    .control-button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .presenter-notes {
+      position: fixed;
+      z-index: 80;
+      left: 50%;
+      bottom: 24px;
+      width: min(900px, calc(100vw - 48px));
+      max-height: 34vh;
+      padding: 24px 28px 25px;
+      overflow: auto;
+      border-radius: 14px;
+      color: #fff;
+      background: rgba(23,21,22,.96);
+      box-shadow: 0 22px 64px rgba(23,21,22,.3);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 18px);
+      transition: opacity .28s ease, transform .4s var(--ease), visibility 0s .4s;
+    }
+
+    .presenter-notes.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition-delay: 0s;
+    }
+
+    .presenter-notes strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--ideate);
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .presenter-notes p {
+      font-size: clamp(.88rem, 1.05vw, 1rem);
+      line-height: 1.55;
+    }
+
+    .help {
+      position: fixed;
+      z-index: 90;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: #fff;
+      background: rgba(23,21,22,.91);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility 0s .25s;
+    }
+
+    .help.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+    .help-panel {
+      width: min(680px, 100%);
+      padding: clamp(26px, 4vw, 48px);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .help h2 { font-size: clamp(2rem, 4vw, 3.6rem); }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 30px;
+      margin-top: 30px;
+    }
+
+    .help-grid div {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    kbd {
+      min-width: 40px;
+      padding: 7px 9px;
+      border: 1px solid #bdb4ae;
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(23,21,22,.08);
+      font-family: var(--font);
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    .speaker-note { display: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px), (max-aspect-ratio: 4/3) {
+      .slide { padding: 56px 28px 28px; }
+      .cover .slide-content,
+      .definition .slide-content,
+      .stage-slide .slide-content,
+      .ability-slide .slide-content,
+      .closing .slide-content {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .cover h1 { font-size: clamp(3.4rem, 13vw, 6.3rem); }
+      .hero-hexes { min-height: 40vh; transform: scale(.82); transform-origin: top center; }
+      .definition .three-ideas { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .idea-line { grid-template-columns: 1fr; align-items: start; }
+      .stage-slide blockquote { font-size: clamp(2.25rem, 8vw, 4.4rem); }
+      .stage-right { min-height: auto; grid-template-columns: .65fr 1fr; align-items: center; }
+      .case-visual { max-height: 25vh; }
+      .ability-field { min-height: 38vh; }
+      .process-hexes .hex { font-size: clamp(.56rem, 1.6vw, .86rem); }
+      .source-list { columns: 1; overflow: auto; max-height: 62vh; }
+    }
+
+    @media (max-width: 620px) {
+      .slide { padding: 54px 22px 24px; }
+      h2 { font-size: clamp(2.15rem, 11vw, 4rem); }
+      .cover .slide-content { align-content: start; }
+      .hero-hexes { display: none; }
+      .definition .three-ideas { grid-template-columns: 1fr; }
+      .risk-map { grid-template-columns: 1fr; min-height: 48vh; }
+      .risk-half:first-child,
+      .risk-half:last-child { margin: 0; padding: 24px; clip-path: none; }
+      .equals { left: 50%; top: 50%; }
+      .process-map { min-height: 50vh; }
+      .process-hexes { flex-wrap: wrap; justify-content: center; gap: 0; }
+      .process-hexes .hex { width: 31vw; margin: -3vw; }
+      .process-hexes .hex:nth-child(even) { transform: none; }
+      .process-line { display: none; }
+      .modes-note { right: 0; }
+      .stage-right { grid-template-columns: 1fr; gap: 12px; }
+      .case-visual { display: none; }
+      .method-line { display: none; }
+      .ability-field { min-height: 45vh; }
+      .ability { width: 42vw; }
+      .closing h2 { font-size: clamp(3.3rem, 16vw, 6rem); }
+      .help-grid { grid-template-columns: 1fr; }
+      .stage-progress { gap: 3px; }
+      .progress-hex { width: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        animation-delay: 0s !important;
+        transition-duration: .001ms !important;
+      }
+      .process-line .loop-path { stroke-dashoffset: 0; }
+      .hero-hexes .hex, .ability { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { height: auto; overflow: visible; background: #fff; }
+      .deck { height: auto; }
+      .slide {
+        position: relative;
+        display: grid !important;
+        width: 13.333in;
+        height: 7.5in;
+        break-after: page;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .stage-progress, .controls, .presenter-notes, .help { display: none !important; }
+      .hero-hexes .hex, .ability { opacity: 1; transform: none; }
+      .process-line .loop-path { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+  THESIS: Diseñar es reemplazar suposiciones por evidencia; rehúsa la presentación académica de bullets y el proceso rígido.
+  OWN-WORLD: Papel blanco de taller, salpicaduras contenidas y cinco campos hexagonales en #50C8E9, #1FAF4B, #FCB61C, #EE3340 y #891B40.
+  STORY: La audiencia entiende el modelo, lo ve actuar sobre Airbnb y descubre que los modos forman bucles, no casilleros.
+  FIRST VIEWPORT: Titular negro/cardinal a escala dominante a la izquierda y cadena viva de cinco hexágonos a la derecha; controles se retiran al borde.
+  FORM: Presentación fullscreen de lectura, dirección fijada por el brief; seed 4346fd1d.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+  -->
+  <main class="deck" aria-label="Presentación Diseñar no es adivinar">
+    <section class="slide cover active" data-title="Diseñar no es adivinar" aria-label="Filmina 1 de 12">
+      <div class="slide-content">
+        <div class="cover-copy">
+          <h1>Diseñar no es <span>adivinar.</span></h1>
+          <p class="cover-subtitle">Design Thinking en Stanford d.school: aprender qué importa antes de enamorarnos de una solución.</p>
+          <div class="cover-meta"><span>Sprint Criollo</span><span>Agilidad Avanzada</span><span>4/09</span></div>
+        </div>
+        <div class="hero-hexes" aria-label="Las cinco etapas del modelo">
+          <div class="hex h1" style="--delay:.08s">Empathize</div>
+          <div class="hex h2" style="--delay:.18s">Define</div>
+          <div class="hex h3" style="--delay:.28s">Ideate</div>
+          <div class="hex h4" style="--delay:.38s">Prototype</div>
+          <div class="hex h5" style="--delay:.48s">Test</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Stanford d.school</strong><span>01 / 12</span></footer>
+      <aside class="speaker-note">Abrimos con una idea simple: diseñar no es tener una inspiración brillante, sino aprender de manera deliberada. Design Thinking nos ayuda a reemplazar opiniones y supuestos por evidencia. La d.school lo enseña como una práctica accesible: cualquiera puede desarrollar creatividad si aprende a observar, encuadrar problemas, experimentar y revisar lo que cree saber. Hoy vamos a recorrer los cinco modos clásicos y, sobre todo, a evitar convertirlos en una receta burocrática.</aside>
+    </section>
+
+    <section class="slide definition" data-title="Qué es Design Thinking" aria-label="Filmina 2 de 12">
+      <div class="paint-sweep" style="left:-12vw; bottom:-24vh"></div>
+      <div class="slide-content">
+        <div>
+          <h2>Una forma de aprender antes de comprometerse.</h2>
+          <p class="statement">No es “pensar como diseñador”. Es investigar, hacer visible una idea y dejar que la realidad la contradiga.</p>
+        </div>
+        <div class="three-ideas" aria-label="Tres propiedades de Design Thinking">
+          <div class="idea-line"><strong>Humano</strong><span>Empieza por personas en contexto.</span></div>
+          <div class="idea-line"><strong>Activo</strong><span>Piensa haciendo, no solamente discutiendo.</span></div>
+          <div class="idea-line"><strong>Iterativo</strong><span>Usa lo aprendido para volver a mirar.</span></div>
+        </div>
+      </div>
+      <span class="not-postits">Post-its ≠ Design Thinking</span>
+      <footer class="slide-footer"><strong>Una disciplina de aprendizaje</strong><span>02 / 12 <a class="source-ref" href="https://web.stanford.edu/~mshanks/MichaelShanks/files/509554.pdf" target="_blank" rel="noopener" aria-label="Fuente 1">1</a></span></footer>
+      <aside class="speaker-note">Design Thinking es un enfoque de resolución de problemas complejos, ambiguos y humanos. La empatía aporta observaciones; la definición les da sentido; las ideas abren alternativas; los prototipos convierten supuestos en algo observable; y los tests generan aprendizaje. Importante: una pared con Post-its puede acompañar el trabajo, pero no garantiza que hayamos entendido a nadie ni aprendido algo. El valor está en las conductas y en la evidencia, no en la estética del workshop.</aside>
+    </section>
+
+    <section class="slide direction" data-title="Velocidad y dirección" aria-label="Filmina 3 de 12">
+      <div class="slide-content">
+        <h2>Velocidad <span style="color:var(--cardinal)">≠</span> dirección.</h2>
+        <div class="risk-map">
+          <div class="risk-half"><strong>Design Thinking</strong><p>Reduce el riesgo de construir algo que no importa.</p></div>
+          <div class="risk-half"><strong>Agile</strong><p>Reduce el riesgo de tardar demasiado en entregar y aprender.</p></div>
+          <div class="equals" aria-label="Trabajan juntos">+</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Descubrir · Entregar · Aprender</strong><span>03 / 12</span></footer>
+      <aside class="speaker-note">Esta es la conexión con Agilidad Avanzada. No conviene presentar Design Thinking como “la etapa previa” y Agile como “lo que viene después”, porque ambos pueden convivir continuamente. Design Thinking aporta técnicas para explorar el problema, el usuario y las alternativas. Agile reduce el tamaño de las apuestas y acelera la entrega de incrementos. Juntos atacan dos riesgos: hacer muy bien algo irrelevante, o entender algo valioso pero tardar demasiado en ponerlo frente a personas reales.</aside>
+    </section>
+
+    <section class="slide modes" data-title="Cinco modos" aria-label="Filmina 4 de 12">
+      <div class="slide-content">
+        <h2>Cinco modos.<br>No cinco casilleros.</h2>
+        <div class="process-map">
+          <svg class="process-line" viewBox="0 0 1200 360" aria-hidden="true">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8c1515" stroke="none"/></marker></defs>
+            <path d="M95 178 C310 35 478 326 700 170 S1010 50 1122 172"/>
+            <path class="loop-path" marker-end="url(#arrow)" d="M1050 235 C920 348 668 338 602 234 C538 132 375 62 218 180"/>
+          </svg>
+          <div class="process-hexes">
+            <div class="hex">Empathize</div><div class="hex">Define</div><div class="hex">Ideate</div><div class="hex">Prototype</div><div class="hex">Test</div>
+          </div>
+          <div class="modes-note">La d.school dice que podés empezar donde necesites.</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Secuencia para aprender · libertad para volver</strong><span>04 / 12 <a class="source-ref" href="https://dschool.stanford.edu/tools/design-thinking-bootleg" target="_blank" rel="noopener" aria-label="Fuente 2">2</a></span></footer>
+      <aside class="speaker-note">La d.school llama a estas etapas “modos”. La secuencia es útil para quien empieza porque ofrece un mapa: primero entendemos, después enfocamos, abrimos alternativas, hacemos algo tangible y lo ponemos a prueba. Pero el trabajo real genera retornos. Un test puede revelar que definimos mal el problema; un prototipo puede abrir una idea nueva; una entrevista puede obligarnos a descartar la solución favorita. El Bootleg incluso invita a comenzar por la tarjeta que resulte útil.</aside>
+    </section>
+
+    <section class="slide stage-slide empathize" data-title="Empathize" data-stage="empathize" aria-label="Filmina 5 de 12">
+      <div class="slide-content">
+        <div class="stage-left">
+          <div class="stage-name">Empathize · Salí de tu propia cabeza</div>
+          <blockquote>“Understand your users. That’s the key.”</blockquote>
+          <div class="quote-author">Paul Graham <a class="source-ref" href="https://paulgraham.com/13sentences.html" target="_blank" rel="noopener" aria-label="Fuente 3">3</a></div>
+        </div>
+        <div class="stage-right">
+          <div class="case-visual" aria-label="Founders visitando departamentos de anfitriones">
+            <svg viewBox="0 0 300 180" role="img">
+              <path class="fill-paper" d="M50 145V53l65-34 65 34v92z"/><path class="fill-stage" d="M73 145V82h31v63M126 77h31v25h-31zM126 114h31v31h-31z"/>
+              <path d="M205 143V74h49v69M216 93h27M216 108h27M216 123h27M230 74V54"/>
+              <path d="M203 54h55l-10-18h-35z"/><circle cx="230" cy="145" r="5"/>
+              <path d="M185 145h88"/><path d="M15 145h166"/>
+            </svg>
+          </div>
+          <p class="case-copy">Airbnb salió de la pantalla: sus founders visitaron hosts y recorrieron sus departamentos en Nueva York.</p>
+          <div class="method-line"><span>Observar</span><span>Entrevistar</span><span>Preguntar por qué</span></div>
+          <div class="counterpoint">Dogfooding abre la puerta; no reemplaza escuchar a otros.</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Airbnb · lectura retrospectiva del caso</strong><span>05 / 12 <a class="source-ref" href="https://www.paulgraham.com/ds.html" target="_blank" rel="noopener" aria-label="Fuente 4">4</a></span></footer>
+      <aside class="speaker-note">Empatizar no significa imaginar qué sentiría el usuario. Significa observar personas reales dentro del contexto del desafío: qué hacen, por qué, qué necesitan y qué consideran importante. Airbnb nació de una experiencia propia de sus founders, pero el aprendizaje decisivo apareció cuando fueron puerta por puerta en Nueva York. Dogfooding puede dar sensibilidad inicial; el riesgo aparece cuando asumimos que nuestra experiencia representa a todos. La herramienta central acá no es una encuesta masiva: es conversar, observar tareas reales y preguntar “¿por qué?” hasta descubrir significado.</aside>
+    </section>
+
+    <section class="slide stage-slide define" data-title="Define" data-stage="define" aria-label="Filmina 6 de 12">
+      <div class="slide-content">
+        <div class="stage-left">
+          <div class="stage-name">Define · Encontrá el problema correcto</div>
+          <blockquote>“Design is really about understanding the essence.”</blockquote>
+          <div class="quote-author">Brian Chesky <a class="source-ref" href="https://www.gsb.stanford.edu/insights/brian-chesky-managing-through-crisis-uncertainty" target="_blank" rel="noopener" aria-label="Fuente 5">5</a></div>
+        </div>
+        <div class="stage-right">
+          <div class="case-visual" aria-label="Una pregunta enfocada dentro de un hexágono">
+            <svg viewBox="0 0 300 180" role="img">
+              <path class="fill-paper" d="M88 20h124l62 70-62 70H88L26 90z"/>
+              <path d="M85 75c18-22 42-33 66-33 39 0 70 31 70 70"/>
+              <path d="M210 132c-14 7-30 10-47 10-32 0-58-13-78-38"/>
+              <path class="fill-stage" d="M133 64c0-14 11-24 27-24 17 0 29 10 29 24 0 25-29 24-29 45"/>
+              <circle class="fill-stage" cx="160" cy="129" r="5"/>
+            </svg>
+          </div>
+          <p class="case-copy">El desafío no era solo “conseguir tráfico”: era hacer creíble y deseable una experiencia entre desconocidos.</p>
+          <div class="method-line"><span>Sintetizar</span><span>POV</span><span>How might we…?</span></div>
+          <div class="counterpoint">¿Cómo podríamos generar confianza antes de que el huésped llegue?</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Enfocar no es achicar: es elegir dónde aprender</strong><span>06 / 12 <a class="source-ref" href="https://web.stanford.edu/~mshanks/MichaelShanks/files/509554.pdf" target="_blank" rel="noopener" aria-label="Fuente 1">1</a></span></footer>
+      <aside class="speaker-note">Define convierte observaciones dispersas en sentido. El resultado no debería ser una descripción genérica como “los usuarios quieren una app mejor”, sino un punto de vista: una persona concreta, una necesidad y un insight que cambie cómo vemos el desafío. En el caso Airbnb, esta lectura retrospectiva nos permite pasar de “necesitamos visitas” a “necesitamos que una experiencia entre desconocidos se sienta confiable antes de ocurrir”. Una buena pregunta How Might We abre posibilidades, pero mantiene el foco suficiente para decidir.</aside>
+    </section>
+
+    <section class="slide stage-slide ideate" data-title="Ideate" data-stage="ideate" aria-label="Filmina 7 de 12">
+      <div class="slide-content">
+        <div class="stage-left">
+          <div class="stage-name">Ideate · Divergir antes de decidir</div>
+          <blockquote>“Creativity equals connecting previously unrelated experiences and insights that others don’t see.”</blockquote>
+          <div class="quote-author">Steve Jobs <a class="source-ref" href="https://book.stevejobsarchive.com/" target="_blank" rel="noopener" aria-label="Fuente 6">6</a></div>
+        </div>
+        <div class="stage-right">
+          <div class="case-visual" aria-label="Escala de experiencias de cinco a once estrellas">
+            <svg viewBox="0 0 300 180" role="img">
+              <path d="M34 137h232"/>
+              <path class="fill-paper" d="M62 128V91M112 128V69M162 128V46M212 128V21"/>
+              <path class="fill-stage" d="M62 76l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+              <path class="fill-stage" d="M112 54l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+              <path class="fill-stage" d="M162 31l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+              <path class="fill-stage" d="M212 6l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+              <path d="M53 151h18M103 151h18M151 151h22M199 151h27"/>
+            </svg>
+          </div>
+          <p class="case-copy">Airbnb imaginó experiencias de 6, 7… hasta 11 estrellas para escapar del “suficientemente bueno”.</p>
+          <div class="method-line"><span>Diferir juicio</span><span>Buscar cantidad</span><span>Conectar</span></div>
+          <div class="counterpoint">Primero expandí el espacio. Después elegí dónde apostar.</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>La idea extrema revela la mejora posible</strong><span>07 / 12 <a class="source-ref" href="https://www.gsb.stanford.edu/insights/brian-chesky-managing-through-crisis-uncertainty" target="_blank" rel="noopener" aria-label="Fuente 5">5</a></span></footer>
+      <aside class="speaker-note">Idear no es esperar la idea correcta. Es separar dos momentos que solemos mezclar: generar y evaluar. Primero buscamos cantidad, perspectivas y conexiones inusuales; después usamos el punto de vista para elegir. Brian Chesky cuenta que Airbnb imaginaba qué sería una experiencia de seis, siete, ocho y hasta once estrellas. Nadie iba a mandar una limusina o un elefante a cada huésped: exagerar rompía el marco mental y permitía encontrar detalles de una experiencia de seis o siete estrellas que sí podían materializarse.</aside>
+    </section>
+
+    <section class="slide stage-slide prototype" data-title="Prototype" data-stage="prototype" aria-label="Filmina 8 de 12">
+      <div class="slide-content">
+        <div class="stage-left">
+          <div class="stage-name">Prototype · Construí para pensar</div>
+          <blockquote>“If you’re not embarrassed by the first version of your product, you’ve launched too late.”</blockquote>
+          <div class="quote-author">Reid Hoffman <a class="source-ref" href="https://www.linkedin.com/pulse/arent-any-typos-essay-we-launched-too-late-reid-hoffman/" target="_blank" rel="noopener" aria-label="Fuente 7">7</a></div>
+        </div>
+        <div class="stage-right">
+          <div class="case-visual" aria-label="Cámara fotografiando una publicación">
+            <svg viewBox="0 0 300 180" role="img">
+              <path class="fill-paper" d="M45 45h210v112H45z"/><path class="fill-stage" d="M93 32h54l10 20H83z"/>
+              <circle class="fill-stage" cx="150" cy="101" r="38"/><circle class="fill-paper" cx="150" cy="101" r="20"/>
+              <path d="M218 67h17M68 73h18M251 30l17-13M265 55h23M251 80l17 13"/>
+            </svg>
+          </div>
+          <p class="case-copy">Antes de automatizar, los founders fotografiaron personalmente los primeros departamentos.</p>
+          <div class="method-line"><span>Hacer barato</span><span>Aislar un supuesto</span><span>Mostrar</span></div>
+          <div class="counterpoint">Prototipo ≠ versión chica del producto final.</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Un prototipo compra aprendizaje</strong><span>08 / 12 <a class="source-ref" href="https://www.paulgraham.com/ds.html" target="_blank" rel="noopener" aria-label="Fuente 4">4</a></span></footer>
+      <aside class="speaker-note">Un prototipo no tiene que ser software ni parecer terminado. Es cualquier cosa que permita investigar una pregunta: un storyboard, un papel, una actuación, una pantalla estática o un servicio manual. Los founders de Airbnb llevaron cámaras y mejoraron personalmente las publicaciones. Esa acción no escalaba, pero hacía tangible una hipótesis: quizá la calidad visual impedía que las personas imaginaran la experiencia y confiaran. El prototipo ideal no maximiza fidelidad; minimiza el costo de equivocarse mientras conserva lo necesario para aprender.</aside>
+    </section>
+
+    <section class="slide stage-slide test" data-title="Test" data-stage="test" aria-label="Filmina 9 de 12">
+      <div class="slide-content">
+        <div class="stage-left">
+          <div class="stage-name">Test · Una prueba responde una pregunta</div>
+          <blockquote>“To invent you have to experiment.”</blockquote>
+          <div class="quote-author">Jeff Bezos <a class="source-ref" href="https://ir.aboutamazon.com/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF" target="_blank" rel="noopener" aria-label="Fuente 8">8</a></div>
+        </div>
+        <div class="stage-right">
+          <div class="case-visual" aria-label="Ciclo de publicación, observación, conversación y cambio">
+            <svg viewBox="0 0 300 180" role="img">
+              <defs><marker id="smallArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#171516" stroke="none"/></marker></defs>
+              <circle class="fill-paper" cx="150" cy="90" r="30"/><path class="fill-stage" d="M139 89l8 8 16-19"/>
+              <path marker-end="url(#smallArrow)" d="M150 33c37 0 68 20 82 50"/>
+              <path marker-end="url(#smallArrow)" d="M238 101c-7 35-36 62-73 68"/>
+              <path marker-end="url(#smallArrow)" d="M137 168c-36-6-64-32-73-66"/>
+              <path marker-end="url(#smallArrow)" d="M69 80c16-28 45-47 79-47"/>
+              <circle class="fill-stage" cx="150" cy="25" r="8"/><circle class="fill-stage" cx="245" cy="93" r="8"/><circle class="fill-stage" cx="150" cy="171" r="8"/><circle class="fill-stage" cx="56" cy="93" r="8"/>
+            </svg>
+          </div>
+          <p class="case-copy">Publicar → observar → conversar → cambiar. El feedback vale cuando modifica la siguiente decisión.</p>
+          <div class="method-line"><span>Pregunta</span><span>Conducta</span><span>Aprendizaje</span></div>
+          <div class="counterpoint">“¿Te gusta?” pide aprobación. “Mostrame cómo lo usarías” produce evidencia.</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>El resultado del test es una decisión mejor</strong><span>09 / 12 <a class="source-ref" href="https://dschool.stanford.edu/tools/design-thinking-bootleg" target="_blank" rel="noopener" aria-label="Fuente 2">2</a></span></footer>
+      <aside class="speaker-note">Testear no es presentar la idea y preguntar si gusta. Las personas suelen querer ser amables y también predicen mal su conducta futura. Conviene darles una tarea, observar qué hacen y pedir que piensen en voz alta. Antes de probar, definimos qué queremos aprender y qué evidencia nos haría cambiar de decisión. El test cierra un ciclo, pero abre el siguiente: podemos mejorar el prototipo, elegir otra idea, redefinir el problema o volver al contexto para comprender algo que se nos escapó.</aside>
+    </section>
+
+    <section class="slide ability-slide" data-title="Más allá de los hexágonos" aria-label="Filmina 10 de 12">
+      <div class="slide-content">
+        <div>
+          <h2>El proceso no es el producto.</h2>
+          <p class="lead">Los hexágonos son una primera receta. La práctica madura desarrolla capacidades para elegir el proceso que el desafío necesita.</p>
+        </div>
+        <div class="ability-field" aria-label="Cuatro capacidades de diseño">
+          <div class="recipe-stamp">Primera receta</div>
+          <div class="ability a1" style="--delay:.1s">Aprender de otros</div>
+          <div class="ability a2" style="--delay:.2s">Sintetizar información</div>
+          <div class="ability a3" style="--delay:.3s">Navegar ambigüedad</div>
+          <div class="ability a4" style="--delay:.4s">Experimentar rápido</div>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>De seguir pasos a desarrollar criterio</strong><span>10 / 12 <a class="source-ref" href="https://dschool.stanford.edu/stories/lets-stop-talking-about-the-design-process" target="_blank" rel="noopener" aria-label="Fuente 9">9</a></span></footer>
+      <aside class="speaker-note">Este es el aporte crítico. La propia d.school escribió que su pedagogía evolucionó desde los cinco hexágonos. Sirven como la primera receta de una persona que aprende a cocinar, pero dominar una disciplina significa desarrollar criterio: navegar la ambigüedad, sintetizar información, experimentar, comunicar y diseñar el propio trabajo de diseño. Por eso no deberíamos medir madurez por cuántos workshops hicimos, sino por nuestra capacidad de elegir herramientas, aprender con rigor y adaptar el proceso al desafío.</aside>
+    </section>
+
+    <section class="slide closing" data-title="Menos opiniones, más evidencia" aria-label="Filmina 11 de 12">
+      <div class="slide-content">
+        <h2>Menos opiniones.<br>Más evidencia.</h2>
+        <div>
+          <div class="closing-lines"><span>Comprendé a las personas.</span><span>Definí el problema correcto.</span><span>Aprendé haciendo.</span></div>
+          <p class="closing-question">¿Qué supuesto de tu proyecto testearías mañana?</p>
+        </div>
+      </div>
+      <footer class="slide-footer"><strong>Sprint Criollo</strong><span>11 / 12</span></footer>
+      <aside class="speaker-note">El modelo puede resumirse en una actitud: no defender la primera respuesta, sino diseñar la próxima oportunidad de aprender. Comprender a las personas evita construir desde nuestros prejuicios. Definir el problema correcto concentra la energía. Idear, prototipar y testear convierten la incertidumbre en evidencia. Cerramos con una pregunta que conecta Design Thinking con agilidad: si mañana solo pudiéramos aprender una cosa valiosa sobre nuestro proyecto, ¿qué supuesto elegiríamos y qué experiencia mínima construiríamos para ponerlo a prueba?</aside>
+    </section>
+
+    <section class="slide sources" data-title="Fuentes" aria-label="Filmina 12 de 12">
+      <div class="slide-content">
+        <h2>Fuentes para seguir explorando.</h2>
+        <ol class="source-list">
+          <li><a href="https://web.stanford.edu/~mshanks/MichaelShanks/files/509554.pdf" target="_blank" rel="noopener">1 · An Introduction to Design Thinking</a><small>Stanford d.school · Process Guide</small></li>
+          <li><a href="https://dschool.stanford.edu/tools/design-thinking-bootleg" target="_blank" rel="noopener">2 · Design Thinking Bootleg</a><small>Stanford d.school · herramientas y métodos</small></li>
+          <li><a href="https://paulgraham.com/13sentences.html" target="_blank" rel="noopener">3 · Startups in 13 Sentences</a><small>Paul Graham · “Understand your users”</small></li>
+          <li><a href="https://www.paulgraham.com/ds.html" target="_blank" rel="noopener">4 · Do Things That Don’t Scale</a><small>Paul Graham · historia temprana de Airbnb</small></li>
+          <li><a href="https://www.gsb.stanford.edu/insights/brian-chesky-managing-through-crisis-uncertainty" target="_blank" rel="noopener">5 · Brian Chesky on Managing Through Crisis</a><small>Stanford Graduate School of Business</small></li>
+          <li><a href="https://book.stevejobsarchive.com/" target="_blank" rel="noopener">6 · Make Something Wonderful</a><small>Steve Jobs Archive · creatividad y conexiones</small></li>
+          <li><a href="https://www.linkedin.com/pulse/arent-any-typos-essay-we-launched-too-late-reid-hoffman/" target="_blank" rel="noopener">7 · If There Aren’t Any Typos…</a><small>Reid Hoffman · lanzar para aprender</small></li>
+          <li><a href="https://ir.aboutamazon.com/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF" target="_blank" rel="noopener">8 · 2015 Letter to Shareholders</a><small>Jeff Bezos · experimento, invención y fracaso</small></li>
+          <li><a href="https://dschool.stanford.edu/stories/lets-stop-talking-about-the-design-process" target="_blank" rel="noopener">9 · Let’s Stop Talking About THE Design Process</a><small>Stanford d.school · de proceso a capacidades</small></li>
+          <li><a href="https://dschool.sfo3.digitaloceanspaces.com/documents/dschool_bootleg_deck_2018_final_sm2-6.pdf" target="_blank" rel="noopener">10 · Bootleg Deck 2018 completo</a><small>Stanford d.school · PDF de 90 páginas</small></li>
+        </ol>
+      </div>
+      <footer class="slide-footer"><strong>Enlaces activos cuando haya conexión</strong><span>12 / 12</span></footer>
+      <aside class="speaker-note">Esta filmina queda como apéndice y no forma parte del tiempo principal. Los enlaces son clickeables cuando haya conexión, pero todo el contenido de la exposición funciona offline. La guía introductoria y el Bootleg explican los modos y métodos. Los ensayos y entrevistas contienen las citas originales. El artículo de la d.school sobre las capacidades permite cerrar con una visión actualizada y evitar presentar los hexágonos como una verdad única.</aside>
+    </section>
+  </main>
+
+  <nav class="stage-progress" aria-label="Progreso de la presentación"></nav>
+
+  <div class="controls" aria-label="Controles de presentación">
+    <button class="control-button" id="prev" type="button" aria-label="Filmina anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="control-button" id="next" type="button" aria-label="Filmina siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button class="control-button" id="notesButton" type="button" aria-label="Mostrar notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></button>
+    <button class="control-button" id="fullscreen" type="button" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+    <button class="control-button" id="helpButton" type="button" aria-label="Mostrar ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.9M12 17h.01"/></svg></button>
+  </div>
+
+  <aside class="presenter-notes" id="presenterNotes" aria-live="polite"><strong>Notas del presentador</strong><p></p></aside>
+
+  <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-panel">
+      <h2 id="helpTitle">Controles</h2>
+      <div class="help-grid">
+        <div><kbd>→ / Espacio</kbd><span>Siguiente</span></div>
+        <div><kbd>←</kbd><span>Anterior</span></div>
+        <div><kbd>F</kbd><span>Pantalla completa</span></div>
+        <div><kbd>N</kbd><span>Notas</span></div>
+        <div><kbd>Home / End</kbd><span>Inicio / final</span></div>
+        <div><kbd>Esc / ?</kbd><span>Cerrar / ayuda</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const progress = document.querySelector('.stage-progress');
+      const notes = document.getElementById('presenterNotes');
+      const notesText = notes.querySelector('p');
+      const help = document.getElementById('help');
+      const announcer = document.getElementById('announcer');
+      let index = Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      const stageByIndex = ['intro','intro','intro','overview','empathize','define','ideate','prototype','test','beyond','close','sources'];
+      const stageColor = {
+        intro: '#8c1515', overview: '#fcb61c', empathize: '#50c8e9', define: '#1faf4b',
+        ideate: '#fcb61c', prototype: '#ee3340', test: '#891b40', beyond: '#891b40', close: '#891b40', sources: '#8c1515'
+      };
+
+      slides.forEach((slide, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'progress-hex';
+        button.dataset.stage = stageByIndex[i];
+        button.style.setProperty('--dot', stageColor[stageByIndex[i]]);
+        button.setAttribute('aria-label', `Ir a filmina ${i + 1}: ${slide.dataset.title}`);
+        button.addEventListener('click', () => show(i));
+        progress.appendChild(button);
+      });
+
+      const dots = [...progress.children];
+
+      function show(nextIndex) {
+        const next = Math.max(0, Math.min(slides.length - 1, nextIndex));
+        if (next === index && slides[next].classList.contains('active')) {
+          update();
+          return;
+        }
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('was-active', i < next);
+          slide.classList.toggle('active', i === next);
+          slide.setAttribute('aria-hidden', i === next ? 'false' : 'true');
+        });
+        index = next;
+        history.replaceState(null, '', `#${index + 1}`);
+        update();
+      }
+
+      function update() {
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('is-past', i < index);
+          if (i === index) dot.setAttribute('aria-current', 'step');
+          else dot.removeAttribute('aria-current');
+        });
+        const note = slides[index].querySelector('.speaker-note');
+        notesText.textContent = note ? note.textContent.trim() : '';
+        announcer.textContent = `Filmina ${index + 1} de ${slides.length}: ${slides[index].dataset.title}`;
+        document.title = `${slides[index].dataset.title} · Sprint Criollo`;
+      }
+
+      function toggleNotes(force) {
+        const open = typeof force === 'boolean' ? force : !notes.classList.contains('open');
+        notes.classList.toggle('open', open);
+        document.getElementById('notesButton').setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleHelp(force) {
+        const open = typeof force === 'boolean' ? force : !help.classList.contains('open');
+        help.classList.toggle('open', open);
+        if (open) help.querySelector('kbd').focus?.();
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {
+          announcer.textContent = 'El navegador bloqueó la pantalla completa. Usá F11 como alternativa.';
+        }
+      }
+
+      document.getElementById('prev').addEventListener('click', () => show(index - 1));
+      document.getElementById('next').addEventListener('click', () => show(index + 1));
+      document.getElementById('notesButton').addEventListener('click', () => toggleNotes());
+      document.getElementById('fullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('helpButton').addEventListener('click', () => toggleHelp());
+      help.addEventListener('click', event => { if (event.target === help) toggleHelp(false); });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === '?' || (event.key === '/' && event.shiftKey)) { event.preventDefault(); toggleHelp(); return; }
+        if (event.key === 'Escape') { toggleHelp(false); toggleNotes(false); return; }
+        if (help.classList.contains('open')) return;
+        if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(event.key)) { event.preventDefault(); show(index + 1); }
+        else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(event.key)) { event.preventDefault(); show(index - 1); }
+        else if (event.key === 'Home') { event.preventDefault(); show(0); }
+        else if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+        else if (event.key.toLowerCase() === 'f') toggleFullscreen();
+        else if (event.key.toLowerCase() === 'n') toggleNotes();
+      });
+
+      document.addEventListener('touchstart', event => {
+        touchStartX = event.changedTouches[0].clientX;
+        touchStartY = event.changedTouches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', event => {
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) show(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      window.addEventListener('hashchange', () => {
+        const fromHash = Number(location.hash.slice(1)) - 1;
+        if (Number.isFinite(fromHash)) show(fromHash);
+      });
+
+      slides.forEach((slide, i) => slide.setAttribute('aria-hidden', i === index ? 'false' : 'true'));
+      show(index);
+    })();
+  </script>
+</body>
+</html>
